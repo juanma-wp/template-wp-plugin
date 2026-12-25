@@ -1,0 +1,17 @@
+# Copyright (C) 2026 Plugin Author
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Sample Plugin 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/github-owner/plugin-slug/issues\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-25 00:00:00+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Domain: plugin-slug\n"
+
+#: src/Support/Message.php
+msgid "Hello from Sample Plugin."
+msgstr ""

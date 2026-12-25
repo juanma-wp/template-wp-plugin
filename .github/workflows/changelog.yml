@@ -1,0 +1,26 @@
+name: Changelog
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      base_sha:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    name: Changelog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changelog
+        env:
+          NO_CHANGELOG: ${{ contains(github.event.pull_request.labels.*.name, 'no-changelog') && '1' || '0' }}
+        run: bash bin/check-changelog.sh "${{ inputs.base_sha || github.event.pull_request.base.sha }}"

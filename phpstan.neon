@@ -1,0 +1,17 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	paths:
+		- .
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php
+	excludePaths:
+		- vendor
+		- node_modules
+		- build
+		- tests
+		- languages
+		- .semgrep
+	treatPhpDocTypesAsCertain: false

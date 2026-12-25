@@ -1,0 +1,117 @@
+name: PR explainer
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+  pull_request_target:
+    types: [ labeled ]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  explain-same-repo:
+    name: PR explainer
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for explainer secret
+        id: secret
+        env:
+          PR_EXPLAINER_API_KEY: ${{ secrets.PR_EXPLAINER_API_KEY }}
+        run: |
+          if [ -n "$PR_EXPLAINER_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "PR_EXPLAINER_API_KEY is not set; skipping PR explainer."
+          fi
+
+      # Base commit only. Never check out or execute pull request head.
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.present == 'true'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - name: Explain the pull request
+        if: steps.secret.outputs.present == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_EXPLAINER_API_KEY: ${{ secrets.PR_EXPLAINER_API_KEY }}
+          PR_EXPLAINER_API_URL: ${{ vars.PR_EXPLAINER_API_URL }}
+          PR_EXPLAINER_MODEL: ${{ vars.PR_EXPLAINER_MODEL }}
+        run: |
+          if [ -f bin/pr-explain.js ]; then
+            node bin/pr-explain.js
+          else
+            echo "bin/pr-explain.js is not on the base branch yet; skipping until the template lands on main."
+          fi
+
+  explain-fork:
+    name: PR explainer
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      github.event.label.name == 'explain-pr' &&
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify maintainer label actor
+        id: actor
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          permission="$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${ACTOR}/permission" --jq .permission)"
+          case "$permission" in
+            admin|maintain|write)
+              echo "allowed=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "allowed=false" >> "$GITHUB_OUTPUT"
+              echo "Actor ${ACTOR} does not have write, maintain, or admin permission; skipping."
+              ;;
+          esac
+
+      - name: Check for explainer secret
+        id: secret
+        if: steps.actor.outputs.allowed == 'true'
+        env:
+          PR_EXPLAINER_API_KEY: ${{ secrets.PR_EXPLAINER_API_KEY }}
+        run: |
+          if [ -n "$PR_EXPLAINER_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "PR_EXPLAINER_API_KEY is not set; skipping PR explainer."
+          fi
+
+      # pull_request_target runs with base secrets. Check out the base
+      # commit only. Never check out, install, or execute the fork head.
+      - uses: actions/checkout@v4
+        if: steps.actor.outputs.allowed == 'true' && steps.secret.outputs.present == 'true'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - name: Explain the fork pull request
+        if: steps.actor.outputs.allowed == 'true' && steps.secret.outputs.present == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_EXPLAINER_API_KEY: ${{ secrets.PR_EXPLAINER_API_KEY }}
+          PR_EXPLAINER_API_URL: ${{ vars.PR_EXPLAINER_API_URL }}
+          PR_EXPLAINER_MODEL: ${{ vars.PR_EXPLAINER_MODEL }}
+        run: |
+          if [ -f bin/pr-explain.js ]; then
+            node bin/pr-explain.js
+          else
+            echo "bin/pr-explain.js is not on the base branch yet; skipping until the template lands on main."
+          fi

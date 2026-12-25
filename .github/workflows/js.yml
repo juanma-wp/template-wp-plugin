@@ -1,0 +1,36 @@
+name: JS
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    name: JS lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint JS and CSS
+        run: npm run lint
+
+      - name: Build blocks
+        run: npm run build
+
+      - name: Confirm committed build matches sources
+        run: git diff --exit-code -- build
