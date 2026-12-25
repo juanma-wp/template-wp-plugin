@@ -1,0 +1,47 @@
+{
+  "name": "plugin-slug",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development scripts for Sample Plugin.",
+  "license": "GPL-2.0-or-later",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "scripts": {
+    "init": "bin/init",
+    "build": "wp-scripts build --webpack-src-dir=blocks --output-path=build",
+    "start": "wp-scripts start --webpack-src-dir=blocks --output-path=build",
+    "lint": "npm run lint:js && npm run lint:style",
+    "lint:js": "wp-scripts lint-js blocks tests/e2e",
+    "lint:style": "wp-scripts lint-style 'blocks/**/*.{css,scss}'",
+    "lint:pkg-json": "wp-scripts lint-pkg-json",
+    "env": "wp-env",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "env:destroy": "wp-env destroy",
+    "test:e2e": "playwright test",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.php": [
+      "vendor/bin/phpcs -d memory_limit=512M"
+    ],
+    "blocks/**/*.{js,jsx}": [
+      "wp-scripts lint-js"
+    ],
+    "blocks/**/*.{css,scss}": [
+      "wp-scripts lint-style"
+    ]
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@wordpress/block-editor": "^20.3.1",
+    "@wordpress/blocks": "^17.4.1",
+    "@wordpress/env": "^12.4.1",
+    "@wordpress/i18n": "^7.4.1",
+    "@wordpress/scripts": "^38.0.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1"
+  }
+}

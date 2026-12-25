@@ -1,0 +1,40 @@
+name: Plugin Check
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build blocks
+        run: npm run build
+
+      - name: Assemble distributable tree
+        run: bash bin/build-zip.sh plugin-slug && mkdir -p plugin-check && unzip -q plugin-slug.zip -d plugin-check
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: plugin-check/plugin-slug
+          ignore-warnings: true
+          exclude-directories: 'tests,bin,node_modules,vendor'

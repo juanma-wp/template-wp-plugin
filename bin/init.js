@@ -1,0 +1,446 @@
+#!/usr/bin/env node
+/**
+ * Rewrites template placeholders and removes the init tooling.
+ *
+ * Interactive when stdin is a TTY and flags are incomplete.
+ * Flag-driven for agents and CI.
+ */
+
+'use strict';
+
+const fs = require( 'fs' );
+const path = require( 'path' );
+const readline = require( 'readline' );
+
+const ROOT = path.resolve( __dirname, '..' );
+
+const SKIP_DIRS = new Set( [
+	'.git',
+	'node_modules',
+	'vendor',
+	'playwright-report',
+	'test-results',
+] );
+
+const TEXT_EXT = new Set( [
+	'.php',
+	'.js',
+	'.jsx',
+	'.json',
+	'.md',
+	'.txt',
+	'.xml',
+	'.yml',
+	'.yaml',
+	'.neon',
+	'.dist',
+	'.scss',
+	'.css',
+	'.svg',
+	'.html',
+	'.pot',
+	'.editorconfig',
+	'.gitignore',
+	'.distignore',
+	'.sh',
+] );
+
+function parseArgs( argv ) {
+	const out = { _: [] };
+	for ( let i = 0; i < argv.length; i++ ) {
+		const arg = argv[ i ];
+		if ( arg === '--help' || arg === '-h' ) {
+			out.help = true;
+			continue;
+		}
+		if ( arg === '--yes' || arg === '-y' ) {
+			out.yes = true;
+			continue;
+		}
+		if ( arg.startsWith( '--' ) ) {
+			const key = arg.slice( 2 );
+			const next = argv[ i + 1 ];
+			if ( ! next || next.startsWith( '--' ) ) {
+				out[ key ] = true;
+			} else {
+				out[ key ] = next;
+				i++;
+			}
+			continue;
+		}
+		out._.push( arg );
+	}
+	return out;
+}
+
+function usage() {
+	return `Usage: bin/init [options]
+
+Initialize this template as a real WordPress plugin.
+
+Options:
+  --name <string>          Plugin name
+  --slug <string>          Plugin slug (lowercase, hyphens)
+  --namespace <string>     PHP namespace
+  --prefix <string>        Function/constant prefix (lowercase)
+  --text-domain <string>   Text domain (defaults to slug)
+  --author <string>        Author name
+  --owner <string>         GitHub owner or org
+  --repo <string>          GitHub repository (defaults to slug)
+  --min-php <string>       Minimum PHP version (default 7.4)
+  --min-wp <string>        Minimum WordPress version (default 6.5)
+  --yes                    Accept defaults for omitted optional fields
+  --help                   Show this help
+`;
+}
+
+function slugify( value ) {
+	return String( value )
+		.trim()
+		.toLowerCase()
+		.replace( /[^a-z0-9]+/g, '-' )
+		.replace( /^-+|-+$/g, '' );
+}
+
+function studly( slug ) {
+	return slug
+		.split( '-' )
+		.filter( Boolean )
+		.map( ( part ) => part.charAt( 0 ).toUpperCase() + part.slice( 1 ) )
+		.join( '' );
+}
+
+function prefixFromSlug( slug ) {
+	const compact = slug.replace( /-/g, '' );
+	return compact.slice( 0, 12 ) || 'pluginprefix';
+}
+
+function isSlug( value ) {
+	return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test( value );
+}
+
+function isNamespace( value ) {
+	return /^[A-Z][A-Za-z0-9_]*$/.test( value );
+}
+
+function isPrefix( value ) {
+	return /^[a-z][a-z0-9_]*$/.test( value );
+}
+
+function isVersion( value ) {
+	return /^\d+\.\d+(?:\.\d+)?$/.test( value );
+}
+
+function ask( rl, question, fallback ) {
+	const suffix = fallback ? ` [${ fallback }]` : '';
+	return new Promise( ( resolve ) => {
+		rl.question( `${ question }${ suffix }: `, ( answer ) => {
+			const trimmed = String( answer || '' ).trim();
+			resolve( trimmed || fallback || '' );
+		} );
+	} );
+}
+
+async function collect( flags ) {
+	const interactive = Boolean( process.stdin.isTTY ) && ! flags.yes;
+	let rl = null;
+	if ( interactive ) {
+		rl = readline.createInterface( {
+			input: process.stdin,
+			output: process.stdout,
+		} );
+	}
+
+	const read = async ( flag, label, fallback ) => {
+		if ( flags[ flag ] && flags[ flag ] !== true ) {
+			return String( flags[ flag ] ).trim();
+		}
+		if ( interactive ) {
+			return ask( rl, label, fallback );
+		}
+		return fallback || '';
+	};
+
+	const name = await read( 'name', 'Plugin name', '' );
+	const slugDefault = slugify( name ) || 'plugin-slug';
+	const slug = slugify( await read( 'slug', 'Plugin slug', slugDefault ) );
+	const namespace = await read(
+		'namespace',
+		'PHP namespace',
+		studly( slug )
+	);
+	const prefix = (
+		await read( 'prefix', 'Function prefix', prefixFromSlug( slug ) )
+	).toLowerCase();
+	const textDomain = slugify(
+		await read( 'text-domain', 'Text domain', slug )
+	);
+	const author = await read( 'author', 'Author', '' );
+	const owner = await read( 'owner', 'GitHub owner/org', '' );
+	const repo = slugify( await read( 'repo', 'GitHub repository', slug ) );
+	const minPhp = await read( 'min-php', 'Minimum PHP', '7.4' );
+	const minWp = await read( 'min-wp', 'Minimum WordPress', '6.5' );
+
+	if ( rl ) {
+		rl.close();
+	}
+
+	return {
+		name,
+		slug,
+		namespace,
+		prefix,
+		textDomain,
+		author,
+		owner,
+		repo,
+		minPhp,
+		minWp,
+	};
+}
+
+function validate( values ) {
+	const errors = [];
+	if ( ! values.name ) {
+		errors.push( 'Plugin name is required.' );
+	}
+	if ( ! isSlug( values.slug ) ) {
+		errors.push( 'Slug must be lowercase letters, numbers, and hyphens.' );
+	}
+	if ( ! isNamespace( values.namespace ) ) {
+		errors.push( 'Namespace must be a PHP identifier starting with a capital letter.' );
+	}
+	if ( ! isPrefix( values.prefix ) ) {
+		errors.push( 'Prefix must start with a lowercase letter and contain only lowercase letters, numbers, or underscores.' );
+	}
+	if ( ! isSlug( values.textDomain ) ) {
+		errors.push( 'Text domain must look like a slug.' );
+	}
+	if ( ! values.author ) {
+		errors.push( 'Author is required.' );
+	}
+	if ( ! values.owner ) {
+		errors.push( 'GitHub owner is required.' );
+	}
+	if ( ! isSlug( values.repo ) ) {
+		errors.push( 'Repository must look like a slug.' );
+	}
+	if ( ! isVersion( values.minPhp ) ) {
+		errors.push( 'Minimum PHP must look like 7.4 or 8.1.' );
+	}
+	if ( ! isVersion( values.minWp ) ) {
+		errors.push( 'Minimum WordPress must look like 6.5 or 6.5.0.' );
+	}
+	return errors;
+}
+
+function replacements( values ) {
+	const prefixUpper = values.prefix.toUpperCase().replace( /-/g, '_' );
+	return [
+		[ 'Requires PHP:      7.4', `Requires PHP:      ${ values.minPhp }` ],
+		[ 'Requires PHP: 7.4', `Requires PHP: ${ values.minPhp }` ],
+		[ '"php": ">=7.4"', `"php": ">=${ values.minPhp }"` ],
+		[ 'testVersion" value="7.4-"', `testVersion" value="${ values.minPhp }-"` ],
+		[ '"phpVersion": "7.4"', `"phpVersion": "${ values.minPhp }"` ],
+		[ "PLUGINPREFIX_MIN_PHP', '7.4'", `PLUGINPREFIX_MIN_PHP', '${ values.minPhp }'` ],
+		[ 'Requires at least: 6.5', `Requires at least: ${ values.minWp }` ],
+		[ 'minimum_supported_wp_version" value="6.5"', `minimum_supported_wp_version" value="${ values.minWp }"` ],
+		[ '"minimum-supported-wp-version": "6.5"', `"minimum-supported-wp-version": "${ values.minWp }"` ],
+		[ "PLUGINPREFIX_MIN_WP', '6.5'", `PLUGINPREFIX_MIN_WP', '${ values.minWp }'` ],
+		[ 'PLUGINPREFIX', prefixUpper ],
+		[ 'pluginprefix', values.prefix ],
+		[ 'PluginNamespace', values.namespace ],
+		[ 'Sample Plugin', values.name ],
+		[ 'Plugin Author', values.author ],
+		[ 'github-owner', values.owner ],
+		[ 'plugin-slug', values.slug ],
+	];
+}
+
+function shouldRewrite( filePath ) {
+	const base = path.basename( filePath );
+	if ( base === 'LICENSE' || base === 'CODEOWNERS' ) {
+		return true;
+	}
+	const ext = path.extname( filePath );
+	if ( TEXT_EXT.has( ext ) ) {
+		return true;
+	}
+	if ( ! ext && ( base === 'init' || base === 'protect-branch' ) ) {
+		return true;
+	}
+	return false;
+}
+
+function walk( dir, files ) {
+	for ( const entry of fs.readdirSync( dir, { withFileTypes: true } ) ) {
+		if ( SKIP_DIRS.has( entry.name ) ) {
+			continue;
+		}
+		const full = path.join( dir, entry.name );
+		if ( entry.isDirectory() ) {
+			walk( full, files );
+			continue;
+		}
+		files.push( full );
+	}
+}
+
+function applyReplacements( content, pairs ) {
+	let next = content;
+	for ( const [ from, to ] of pairs ) {
+		if ( from === to ) {
+			continue;
+		}
+		next = next.split( from ).join( to );
+	}
+	return next;
+}
+
+function rewriteFiles( pairs ) {
+	const files = [];
+	walk( ROOT, files );
+	for ( const file of files ) {
+		if ( ! shouldRewrite( file ) ) {
+			continue;
+		}
+		const original = fs.readFileSync( file, 'utf8' );
+		const updated = applyReplacements( original, pairs );
+		if ( updated !== original ) {
+			fs.writeFileSync( file, updated );
+		}
+	}
+}
+
+function renameMainFile( slug ) {
+	const from = path.join( ROOT, 'plugin-slug.php' );
+	const to = path.join( ROOT, `${ slug }.php` );
+	if ( fs.existsSync( from ) && from !== to ) {
+		fs.renameSync( from, to );
+	}
+}
+
+function applyTextDomainAndRepo( values ) {
+	if ( values.textDomain !== values.slug ) {
+		const files = [];
+		walk( ROOT, files );
+		for ( const file of files ) {
+			if ( ! shouldRewrite( file ) ) {
+				continue;
+			}
+			let content = fs.readFileSync( file, 'utf8' );
+			const original = content;
+			content = content.replace(
+				new RegExp( `Text Domain:\\s+${ values.slug }` ),
+				`Text Domain:       ${ values.textDomain }`
+			);
+			content = content.split( `'${ values.slug }'` ).join( `'${ values.textDomain }'` );
+			content = content.split( `"${ values.slug }"` ).join( `"${ values.textDomain }"` );
+			content = content
+				.split( `<element value="${ values.slug }"/>` )
+				.join( `<element value="${ values.textDomain }"/>` );
+			if ( content !== original ) {
+				fs.writeFileSync( file, content );
+			}
+		}
+	}
+
+	if ( values.repo !== values.slug ) {
+		const files = [];
+		walk( ROOT, files );
+		const from = `${ values.owner }/${ values.slug }`;
+		const to = `${ values.owner }/${ values.repo }`;
+		for ( const file of files ) {
+			if ( ! shouldRewrite( file ) ) {
+				continue;
+			}
+			const original = fs.readFileSync( file, 'utf8' );
+			const updated = original.split( from ).join( to );
+			if ( updated !== original ) {
+				fs.writeFileSync( file, updated );
+			}
+		}
+	}
+}
+
+function stripInitFromManifests() {
+	const composerPath = path.join( ROOT, 'composer.json' );
+	const composer = JSON.parse( fs.readFileSync( composerPath, 'utf8' ) );
+	if ( composer.scripts ) {
+		delete composer.scripts[ 'init-plugin' ];
+	}
+	fs.writeFileSync( composerPath, JSON.stringify( composer, null, 2 ) + '\n' );
+
+	const packagePath = path.join( ROOT, 'package.json' );
+	const pkg = JSON.parse( fs.readFileSync( packagePath, 'utf8' ) );
+	if ( pkg.scripts ) {
+		delete pkg.scripts.init;
+	}
+	fs.writeFileSync( packagePath, JSON.stringify( pkg, null, 2 ) + '\n' );
+}
+
+function writePluginReadme( values ) {
+	const readme = `# ${ values.name }
+
+WordPress plugin generated from the agent-ready template.
+
+## Commands
+
+\`\`\`sh
+composer install
+npm install
+composer check
+npm run lint && npm run build
+npm run env:start
+composer test-integration
+npm run test:e2e
+\`\`\`
+
+See \`AGENTS.md\` for the agent workflow and definition of done.
+`;
+	fs.writeFileSync( path.join( ROOT, 'README.md' ), readme );
+}
+
+function removeInit() {
+	for ( const rel of [ 'bin/init', 'bin/init.js' ] ) {
+		const full = path.join( ROOT, rel );
+		if ( fs.existsSync( full ) ) {
+			fs.unlinkSync( full );
+		}
+	}
+}
+
+async function main() {
+	const flags = parseArgs( process.argv.slice( 2 ) );
+	if ( flags.help ) {
+		process.stdout.write( usage() );
+		return;
+	}
+
+	const values = await collect( flags );
+	const errors = validate( values );
+	if ( errors.length ) {
+		for ( const error of errors ) {
+			process.stderr.write( error + '\n' );
+		}
+		process.stderr.write( '\n' + usage() );
+		process.exit( 1 );
+	}
+
+	const pairs = replacements( values );
+	rewriteFiles( pairs );
+	renameMainFile( values.slug );
+	applyTextDomainAndRepo( values );
+	stripInitFromManifests();
+	writePluginReadme( values );
+	removeInit();
+
+	process.stdout.write(
+		`Initialized ${ values.name } (${ values.slug }) for ${ values.owner }/${ values.repo }.\n`
+	);
+}
+
+main().catch( ( error ) => {
+	process.stderr.write( String( error && error.stack ? error.stack : error ) + '\n' );
+	process.exit( 1 );
+} );

@@ -1,0 +1,138 @@
+name: PHPUnit
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_call:
+    inputs:
+      min_php:
+        type: string
+        default: '7.4'
+      min_wp:
+        type: string
+        default: '6.5'
+      latest_php:
+        type: string
+        default: '8.3'
+      latest_wp:
+        type: string
+        default: '7.2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit-min:
+    name: PHPUnit min
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.min_php || '7.4' }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --prefer-dist --no-progress --no-interaction
+          npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: composer test-unit
+
+      - name: Configure wp-env
+        env:
+          WP_ENV_CORE: ${{ inputs.min_wp || '6.5' }}
+          WP_ENV_PHP: ${{ inputs.min_php || '7.4' }}
+        run: |
+          python3 - << 'PY'
+          import json, os
+          override = {
+            "core": "WordPress/WordPress#" + os.environ["WP_ENV_CORE"] if os.environ["WP_ENV_CORE"].count(".") == 1 else None,
+            "phpVersion": os.environ["WP_ENV_PHP"],
+          }
+          if override["core"] is None:
+            override["core"] = "https://wordpress.org/wordpress-" + os.environ["WP_ENV_CORE"] + ".zip"
+          elif os.environ["WP_ENV_CORE"] in ("6.5", "6.6", "6.7", "6.8", "6.9", "7.0", "7.1", "7.2"):
+            override["core"] = "WordPress/WordPress#" + os.environ["WP_ENV_CORE"] + "-branch"
+          open(".wp-env.override.json", "w", encoding="utf-8").write(json.dumps(override, indent=2) + "\n")
+          PY
+
+      - name: Start wp-env
+        run: npm run env:start
+
+      - name: Integration tests
+        run: |
+          plugin_dir="$(basename "$PWD")"
+          npx wp-env run tests-cli --env-cwd="wp-content/plugins/${plugin_dir}" ./vendor/bin/phpunit -c phpunit.xml.dist --testdox
+
+      - name: Stop wp-env
+        if: always()
+        run: npm run env:stop
+
+  phpunit-latest:
+    name: PHPUnit latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.latest_php || '8.3' }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --prefer-dist --no-progress --no-interaction
+          npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: composer test-unit
+
+      - name: Configure wp-env
+        env:
+          WP_ENV_CORE: ${{ inputs.latest_wp || '7.2' }}
+          WP_ENV_PHP: ${{ inputs.latest_php || '8.3' }}
+        run: |
+          python3 - << 'PY'
+          import json, os
+          version = os.environ["WP_ENV_CORE"]
+          override = {
+            "core": "WordPress/WordPress#" + version + "-branch",
+            "phpVersion": os.environ["WP_ENV_PHP"],
+          }
+          open(".wp-env.override.json", "w", encoding="utf-8").write(json.dumps(override, indent=2) + "\n")
+          PY
+
+      - name: Start wp-env
+        run: npm run env:start
+
+      - name: Integration tests
+        run: |
+          plugin_dir="$(basename "$PWD")"
+          npx wp-env run tests-cli --env-cwd="wp-content/plugins/${plugin_dir}" ./vendor/bin/phpunit -c phpunit.xml.dist --testdox
+
+      - name: Stop wp-env
+        if: always()
+        run: npm run env:stop

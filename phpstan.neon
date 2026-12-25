@@ -1,0 +1,17 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	paths:
+		- plugin-slug.php
+		- uninstall.php
+		- src
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php
+	excludePaths:
+		- vendor
+		- node_modules
+		- build
+		- tests
+	treatPhpDocTypesAsCertain: false

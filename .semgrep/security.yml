@@ -1,0 +1,37 @@
+rules:
+  - id: php-eval
+    languages: [php]
+    severity: ERROR
+    message: Avoid eval; review whether untrusted input can reach executable PHP.
+    pattern: eval(...)
+  - id: php-unserialize-request
+    languages: [php]
+    severity: ERROR
+    message: Do not deserialize request data; use JSON with explicit validation instead.
+    mode: taint
+    pattern-sources:
+      - pattern: $_GET[...]
+      - pattern: $_POST[...]
+      - pattern: $_REQUEST[...]
+      - pattern: $_COOKIE[...]
+    pattern-sinks:
+      - pattern: unserialize(...)
+      - pattern: maybe_unserialize(...)
+  - id: wordpress-disabled-tls-verification
+    languages: [php]
+    severity: ERROR
+    message: Keep TLS certificate verification enabled in WordPress HTTP requests.
+    patterns:
+      - pattern-either:
+          - pattern: wp_remote_get($URL, $ARGS)
+          - pattern: wp_remote_post($URL, $ARGS)
+          - pattern: wp_remote_request($URL, $ARGS)
+      - metavariable-pattern:
+          metavariable: $ARGS
+          pattern: "array(..., 'sslverify' => false, ...)"
+  - id: wordpress-missing-permission-callback
+    languages: [php]
+    severity: ERROR
+    message: REST routes must declare a permission_callback.
+    pattern: register_rest_route(...)
+    pattern-not: register_rest_route(..., array(..., 'permission_callback' => ..., ...))
