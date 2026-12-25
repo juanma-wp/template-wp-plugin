@@ -42,8 +42,7 @@ bin/init --yes \
 | Placeholder | Meaning |
 | --- | --- |
 | `Sample Plugin` | Human-readable plugin name |
-| `plugin-slug` | Plugin slug and default repository name |
-| `plugin-textdomain` | Text domain |
+| `plugin-slug` | Plugin slug, default text domain, and default repository name |
 | `PluginNamespace` | PHP namespace |
 | `pluginprefix` / `PLUGINPREFIX` | Function, option, and constant prefix |
 | `Plugin Author` | Author name |

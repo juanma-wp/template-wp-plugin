@@ -7,7 +7,7 @@
   "category": "text",
   "icon": "megaphone",
   "description": "A sample block that stores a short notice.",
-  "textdomain": "plugin-textdomain",
+  "textdomain": "plugin-slug",
   "supports": {
     "html": false
   },

@@ -309,7 +309,6 @@ function replacements( values ) {
 		[ 'Sample Plugin', values.name ],
 		[ 'Plugin Author', values.author ],
 		[ 'github-owner', values.owner ],
-		[ 'plugin-textdomain', values.textDomain ],
 		[ 'plugin-slug', values.slug ],
 		[ 'plugin_slug', values.slug.replace( /-/g, '_' ) ],
 	];
@@ -385,6 +384,44 @@ function renameMainFile( slug ) {
 }
 
 function applyTextDomainAndRepo( values ) {
+	if ( values.textDomain !== values.slug ) {
+		const files = [];
+		walk( ROOT, files );
+		const replacements = [
+			[ `Text Domain:       ${ values.slug }`, `Text Domain:       ${ values.textDomain }` ],
+			[ `, '${ values.slug }'`, `, '${ values.textDomain }'` ],
+			[ `, "${ values.slug }"`, `, "${ values.textDomain }"` ],
+			[ `"textdomain": "${ values.slug }"`, `"textdomain": "${ values.textDomain }"` ],
+			[ `"textdomain":"${ values.slug }"`, `"textdomain":"${ values.textDomain }"` ],
+			[ `<element value="${ values.slug }"/>`, `<element value="${ values.textDomain }"/>` ],
+			[ `X-Domain: ${ values.slug }`, `X-Domain: ${ values.textDomain }` ],
+		];
+		for ( const file of files ) {
+			if ( ! shouldRewrite( file ) ) {
+				continue;
+			}
+			const relative = path.relative( ROOT, file );
+			const allowed =
+				relative.endsWith( '.php' ) ||
+				relative.startsWith( 'blocks' + path.sep ) ||
+				relative.startsWith( 'build' + path.sep ) ||
+				relative.startsWith( 'languages' + path.sep ) ||
+				relative === 'phpcs.xml';
+			if ( ! allowed ) {
+				continue;
+			}
+			const original = fs.readFileSync( file, 'utf8' );
+			let updated = applyReplacements( original, replacements );
+			if ( relative.startsWith( 'blocks' + path.sep ) || relative.startsWith( 'build' + path.sep ) ) {
+				const quoted = new RegExp( `(['"])${ values.slug }\\1`, 'g' );
+				updated = updated.replace( quoted, `$1${ values.textDomain }$1` );
+			}
+			if ( updated !== original ) {
+				fs.writeFileSync( file, updated );
+			}
+		}
+	}
+
 	const potFrom = path.join( ROOT, 'languages', `${ values.slug }.pot` );
 	const potTo = path.join( ROOT, 'languages', `${ values.textDomain }.pot` );
 	if ( fs.existsSync( potFrom ) && potFrom !== potTo ) {

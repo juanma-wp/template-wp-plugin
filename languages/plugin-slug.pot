@@ -10,7 +10,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-25 00:00:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Domain: plugin-textdomain\n"
+"X-Domain: plugin-slug\n"
 
 #: src/Support/Message.php
 msgid "Hello from Sample Plugin."

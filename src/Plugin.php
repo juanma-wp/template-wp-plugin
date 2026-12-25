@@ -76,19 +76,9 @@ class Plugin {
 	 * @return void
 	 */
 	public function boot() {
-		add_action( 'init', array( $this, 'load_textdomain' ) );
 		$this->settings_page->register();
 		$this->sample_notice->register();
 		$this->message_controller->register();
-	}
-
-	/**
-	 * Loads translations from the plugin languages directory.
-	 *
-	 * @return void
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain( 'plugin-textdomain', false, dirname( plugin_basename( PLUGINPREFIX_FILE ) ) . '/languages' );
 	}
 
 	/**
