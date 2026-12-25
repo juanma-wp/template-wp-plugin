@@ -37,5 +37,5 @@ rules:
     severity: ERROR
     message: REST routes must declare a permission_callback.
     patterns:
-      - pattern: register_rest_route($NAMESPACE, $ROUTE, $ARGS)
-      - pattern-not: register_rest_route($NAMESPACE, $ROUTE, array(..., 'permission_callback' => $CALLBACK, ...))
+      - pattern: register_rest_route(...)
+      - pattern-not-regex: permission_callback

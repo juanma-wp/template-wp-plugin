@@ -26,3 +26,5 @@ wp_remote_get($url);
 register_rest_route('example/v1', '/open', array('methods' => 'GET', 'callback' => 'example_cb'));
 // ok: wordpress-missing-permission-callback
 register_rest_route('example/v1', '/closed', array('methods' => 'GET', 'callback' => 'example_cb', 'permission_callback' => 'example_can'));
+// ok: wordpress-missing-permission-callback
+register_rest_route('example/v1', '/nested', array(array('methods' => 'GET', 'callback' => 'example_cb', 'permission_callback' => 'example_can')));
