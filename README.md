@@ -63,7 +63,7 @@ bin/init --yes \
 | Gitleaks | Secret scanning |
 | Changelog | Pull requests that change plugin code must update `readme.txt` unless labeled `no-changelog` |
 | Architecture docs | Pull requests that change structure or sensitive paths must update `docs/ARCHITECTURE.md` or add an ADR, unless labeled `skip-architecture-docs` |
-| PR explainer | Posts one English walkthrough comment per pull request when `PR_EXPLAINER_API_KEY` is set |
+| PR explainer | Posts one English walkthrough comment for same-repo pull requests, and for fork pull requests only after a maintainer adds `explain-pr` |
 
 Reusable workflows (`workflow_call`) live in `.github/workflows/` so other repositories can call the same jobs. Required check names are the job `name` values listed in `.github/branch-protection.md`.
 
@@ -87,9 +87,13 @@ The explainer helps the human owner understand agent-written diffs.
 
 1. Add a repository secret named `PR_EXPLAINER_API_KEY`.
 2. Optional: set repository variables `PR_EXPLAINER_API_URL` and `PR_EXPLAINER_MODEL`. The defaults are the OpenAI Chat Completions URL and `gpt-4o-mini`.
-3. Open or update a pull request from this repository. Fork pull requests are skipped.
+3. Same-repo pull requests are explained automatically on open, synchronize, and reopen.
+4. Fork pull requests are explained only when a maintainer with write, maintain, or admin permission adds the `explain-pr` label.
+5. Dependabot pull requests are skipped.
 
-If the secret is absent, the job stays green and posts nothing. The workflow checks out the base commit only, reads the diff through the GitHub API, and never runs pull request code with the secret. It updates one comment marked `pr-explainer`.
+If the secret is absent, the job stays green and posts nothing.
+
+This policy exists because each explanation spends API credit, and a fork or bot can otherwise trigger unbounded cost. The diff is untrusted input and can contain prompt injection, so the workflow checks out the base commit only, reads the diff through the GitHub API, never installs or executes pull request head code, and tells the model to ignore instructions inside the diff. The posted comment repeats that the diff was treated as untrusted. The workflow uses `contents: read` and `pull-requests: write` only. It updates one comment marked `pr-explainer`.
 
 ## Local development
 
