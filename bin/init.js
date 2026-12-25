@@ -240,6 +240,7 @@ function replacements( values ) {
 		[ 'Requires PHP:      7.4', `Requires PHP:      ${ values.minPhp }` ],
 		[ 'Requires PHP: 7.4', `Requires PHP: ${ values.minPhp }` ],
 		[ '"php": ">=7.4"', `"php": ">=${ values.minPhp }"` ],
+		[ '"php": "7.4.33"', `"php": "${ values.minPhp }.0"` ],
 		[ 'testVersion" value="7.4-"', `testVersion" value="${ values.minPhp }-"` ],
 		[ '"phpVersion": "7.4"', `"phpVersion": "${ values.minPhp }"` ],
 		[ "PLUGINPREFIX_MIN_PHP', '7.4'", `PLUGINPREFIX_MIN_PHP', '${ values.minPhp }'` ],
@@ -317,6 +318,12 @@ function renameMainFile( slug ) {
 	const to = path.join( ROOT, `${ slug }.php` );
 	if ( fs.existsSync( from ) && from !== to ) {
 		fs.renameSync( from, to );
+	}
+
+	const potFrom = path.join( ROOT, 'languages', 'plugin-slug.pot' );
+	const potTo = path.join( ROOT, 'languages', `${ slug }.pot` );
+	if ( fs.existsSync( potFrom ) && potFrom !== potTo ) {
+		fs.renameSync( potFrom, potTo );
 	}
 }
 

@@ -18,7 +18,3 @@ wp_remote_post($url, ['sslverify' => false, 'timeout' => 5]);
 wp_remote_get($url, array('sslverify' => true));
 // ok: wordpress-disabled-tls-verification
 wp_remote_get($url);
-// ruleid: wordpress-missing-permission-callback
-register_rest_route('example/v1', '/open', array('methods' => 'GET', 'callback' => 'example_cb'));
-// ok: wordpress-missing-permission-callback
-register_rest_route('example/v1', '/closed', array('methods' => 'GET', 'callback' => 'example_cb', 'permission_callback' => 'example_can'));

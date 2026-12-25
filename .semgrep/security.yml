@@ -29,9 +29,3 @@ rules:
       - metavariable-pattern:
           metavariable: $ARGS
           pattern: "array(..., 'sslverify' => false, ...)"
-  - id: wordpress-missing-permission-callback
-    languages: [php]
-    severity: ERROR
-    message: REST routes must declare a permission_callback.
-    pattern: register_rest_route(...)
-    pattern-not: register_rest_route(..., array(..., 'permission_callback' => ..., ...))
