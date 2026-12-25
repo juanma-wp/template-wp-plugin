@@ -31,14 +31,11 @@ rules:
           - pattern: wp_remote_head($URL, $ARGS)
       - metavariable-pattern:
           metavariable: $ARGS
-          patterns:
-            - pattern-either:
-                - pattern: "array(..., 'sslverify' => false, ...)"
-                - pattern: "$ARGS"
-    pattern-not: wp_remote_get($URL)
+          pattern: "array(..., 'sslverify' => false, ...)"
   - id: wordpress-missing-permission-callback
     languages: [php]
     severity: ERROR
     message: REST routes must declare a permission_callback.
-    pattern-regex: register_rest_route\s*\(
-    pattern-not-regex: permission_callback
+    patterns:
+      - pattern: register_rest_route($NAMESPACE, $ROUTE, $ARGS)
+      - pattern-not: register_rest_route($NAMESPACE, $ROUTE, array(..., 'permission_callback' => $CALLBACK, ...))
