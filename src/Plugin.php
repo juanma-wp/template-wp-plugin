@@ -83,12 +83,12 @@ class Plugin {
 	}
 
 	/**
-	 * Loads translations.
+	 * Loads translations from the plugin languages directory.
 	 *
 	 * @return void
 	 */
 	public function load_textdomain() {
-		load_plugin_textdomain( 'plugin-slug', false, dirname( plugin_basename( PLUGINPREFIX_FILE ) ) . '/languages' );
+		load_plugin_textdomain( 'plugin-textdomain', false, dirname( plugin_basename( PLUGINPREFIX_FILE ) ) . '/languages' );
 	}
 
 	/**

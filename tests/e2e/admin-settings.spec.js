@@ -25,4 +25,11 @@ test.describe( 'Admin settings', () => {
 			'Playwright notice'
 		);
 	} );
+
+	test( 'a logged-out visitor cannot open the settings page', async ( {
+		page,
+	} ) => {
+		await page.goto( '/wp-admin/options-general.php?page=plugin-slug' );
+		await expect( page.locator( '#loginform' ) ).toBeVisible();
+	} );
 } );

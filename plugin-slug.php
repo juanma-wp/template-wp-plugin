@@ -10,7 +10,7 @@
  * Author URI:        https://github.com/github-owner
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       plugin-slug
+ * Text Domain:       plugin-textdomain
  * Domain Path:       /languages
  *
  * @package PluginNamespace

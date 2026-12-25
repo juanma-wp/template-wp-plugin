@@ -22,5 +22,6 @@ Required check names:
 - `Plugin Check`
 - `Semgrep`
 - `Gitleaks`
+- `Changelog`
 
 Use `bin/protect-branch owner/repo --ruleset` to create a repository ruleset instead of classic branch protection.

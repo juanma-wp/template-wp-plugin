@@ -49,8 +49,8 @@ class Settings_Page {
 	 */
 	public function add_page() {
 		add_options_page(
-			__( 'Sample Plugin', 'plugin-slug' ),
-			__( 'Sample Plugin', 'plugin-slug' ),
+			__( 'Sample Plugin', 'plugin-textdomain' ),
+			__( 'Sample Plugin', 'plugin-textdomain' ),
 			'manage_options',
 			'plugin-slug',
 			array( $this, 'render' )
@@ -82,19 +82,19 @@ class Settings_Page {
 	 */
 	public function render() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to manage this plugin.', 'plugin-slug' ) );
+			wp_die( esc_html__( 'You do not have permission to manage this plugin.', 'plugin-textdomain' ) );
 		}
 
 		$message = Message::sanitize( get_option( self::OPTION, '' ) );
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html__( 'Sample Plugin', 'plugin-slug' ); ?></h1>
+			<h1><?php echo esc_html__( 'Sample Plugin', 'plugin-textdomain' ); ?></h1>
 			<form action="options.php" method="post">
 				<?php settings_fields( self::GROUP ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row">
-							<label for="pluginprefix-message"><?php echo esc_html__( 'Sample message', 'plugin-slug' ); ?></label>
+							<label for="pluginprefix-message"><?php echo esc_html__( 'Sample message', 'plugin-textdomain' ); ?></label>
 						</th>
 						<td>
 							<input
@@ -106,7 +106,7 @@ class Settings_Page {
 								maxlength="200"
 							/>
 							<p class="description">
-								<?php echo esc_html__( 'Stored with sanitize_text_field() and printed with esc_attr().', 'plugin-slug' ); ?>
+								<?php echo esc_html__( 'Stored with sanitize_text_field() and printed with esc_attr().', 'plugin-textdomain' ); ?>
 							</p>
 						</td>
 					</tr>

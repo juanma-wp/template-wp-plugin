@@ -112,19 +112,62 @@ function studly( slug ) {
 
 function prefixFromSlug( slug ) {
 	const compact = slug.replace( /-/g, '' );
-	return compact.slice( 0, 12 ) || 'pluginprefix';
+	if ( ! compact ) {
+		return 'pluginprefix';
+	}
+	if ( compact.length <= 20 ) {
+		return compact;
+	}
+	const hash = require( 'crypto' )
+		.createHash( 'sha1' )
+		.update( slug )
+		.digest( 'hex' )
+		.slice( 0, 6 );
+	return compact.slice( 0, 12 ) + hash;
 }
 
 function isSlug( value ) {
 	return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test( value );
 }
 
+function isRepo( value ) {
+	return /^[A-Za-z0-9._-]+$/.test( value ) && value !== '.' && value !== '..';
+}
+
+function isOwner( value ) {
+	return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test( value );
+}
+
 function isNamespace( value ) {
-	return /^[A-Z][A-Za-z0-9_]*$/.test( value );
+	const reserved = new Set( [
+		'String',
+		'Int',
+		'Bool',
+		'Array',
+		'Object',
+		'Mixed',
+		'Callable',
+		'Iterable',
+		'Void',
+		'Never',
+		'True',
+		'False',
+		'Null',
+		'Self',
+		'Parent',
+		'Static',
+	] );
+	return /^[A-Z][A-Za-z0-9_]*$/.test( value ) && ! reserved.has( value );
 }
 
 function isPrefix( value ) {
-	return /^[a-z][a-z0-9_]*$/.test( value );
+	return (
+		/^[a-z][a-z0-9_]*$/.test( value ) &&
+		value.length >= 3 &&
+		value.length <= 20 &&
+		value !== 'wp' &&
+		value !== 'wordpress'
+	);
 }
 
 function isVersion( value ) {
@@ -163,21 +206,33 @@ async function collect( flags ) {
 
 	const name = await read( 'name', 'Plugin name', '' );
 	const slugDefault = slugify( name ) || 'plugin-slug';
-	const slug = slugify( await read( 'slug', 'Plugin slug', slugDefault ) );
+	const slugInput = await read( 'slug', 'Plugin slug', slugDefault );
+	const slug = interactive ? slugify( slugInput ) : slugInput;
 	const namespace = await read(
 		'namespace',
 		'PHP namespace',
-		studly( slug )
+		studly( isSlug( slug ) ? slug : slugDefault )
 	);
 	const prefix = (
-		await read( 'prefix', 'Function prefix', prefixFromSlug( slug ) )
+		await read(
+			'prefix',
+			'Function prefix',
+			prefixFromSlug( isSlug( slug ) ? slug : slugDefault )
+		)
 	).toLowerCase();
-	const textDomain = slugify(
-		await read( 'text-domain', 'Text domain', slug )
+	const textDomainInput = await read(
+		'text-domain',
+		'Text domain',
+		isSlug( slug ) ? slug : slugDefault
 	);
+	const textDomain = interactive ? slugify( textDomainInput ) : textDomainInput;
 	const author = await read( 'author', 'Author', '' );
 	const owner = await read( 'owner', 'GitHub owner/org', '' );
-	const repo = slugify( await read( 'repo', 'GitHub repository', slug ) );
+	const repo = await read(
+		'repo',
+		'GitHub repository',
+		isSlug( slug ) ? slug : slugDefault
+	);
 	const minPhp = await read( 'min-php', 'Minimum PHP', '7.4' );
 	const minWp = await read( 'min-wp', 'Minimum WordPress', '6.5' );
 
@@ -219,11 +274,11 @@ function validate( values ) {
 	if ( ! values.author ) {
 		errors.push( 'Author is required.' );
 	}
-	if ( ! values.owner ) {
-		errors.push( 'GitHub owner is required.' );
+	if ( ! isOwner( values.owner ) ) {
+		errors.push( 'GitHub owner must be a user or organization login.' );
 	}
-	if ( ! isSlug( values.repo ) ) {
-		errors.push( 'Repository must look like a slug.' );
+	if ( ! isRepo( values.repo ) ) {
+		errors.push( 'Repository must use letters, numbers, dots, underscores, or hyphens.' );
 	}
 	if ( ! isVersion( values.minPhp ) ) {
 		errors.push( 'Minimum PHP must look like 7.4 or 8.1.' );
@@ -254,7 +309,9 @@ function replacements( values ) {
 		[ 'Sample Plugin', values.name ],
 		[ 'Plugin Author', values.author ],
 		[ 'github-owner', values.owner ],
+		[ 'plugin-textdomain', values.textDomain ],
 		[ 'plugin-slug', values.slug ],
+		[ 'plugin_slug', values.slug.replace( /-/g, '_' ) ],
 	];
 }
 
@@ -328,28 +385,10 @@ function renameMainFile( slug ) {
 }
 
 function applyTextDomainAndRepo( values ) {
-	if ( values.textDomain !== values.slug ) {
-		const files = [];
-		walk( ROOT, files );
-		for ( const file of files ) {
-			if ( ! shouldRewrite( file ) ) {
-				continue;
-			}
-			let content = fs.readFileSync( file, 'utf8' );
-			const original = content;
-			content = content.replace(
-				new RegExp( `Text Domain:\\s+${ values.slug }` ),
-				`Text Domain:       ${ values.textDomain }`
-			);
-			content = content.split( `'${ values.slug }'` ).join( `'${ values.textDomain }'` );
-			content = content.split( `"${ values.slug }"` ).join( `"${ values.textDomain }"` );
-			content = content
-				.split( `<element value="${ values.slug }"/>` )
-				.join( `<element value="${ values.textDomain }"/>` );
-			if ( content !== original ) {
-				fs.writeFileSync( file, content );
-			}
-		}
+	const potFrom = path.join( ROOT, 'languages', `${ values.slug }.pot` );
+	const potTo = path.join( ROOT, 'languages', `${ values.textDomain }.pot` );
+	if ( fs.existsSync( potFrom ) && potFrom !== potTo ) {
+		fs.renameSync( potFrom, potTo );
 	}
 
 	if ( values.repo !== values.slug ) {
@@ -422,6 +461,11 @@ async function main() {
 	if ( flags.help ) {
 		process.stdout.write( usage() );
 		return;
+	}
+
+	if ( ! fs.existsSync( path.join( ROOT, 'plugin-slug.php' ) ) ) {
+		process.stderr.write( 'This repository is already initialized.\n' );
+		process.exit( 1 );
 	}
 
 	const values = await collect( flags );

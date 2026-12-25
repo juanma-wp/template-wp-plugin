@@ -9,7 +9,6 @@ namespace PluginNamespace\REST;
 
 use PluginNamespace\Admin\Settings_Page;
 use PluginNamespace\Support\Message;
-use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -19,7 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * REST routes that require a capability and, for writes, a nonce.
+ * REST routes that require manage_options.
+ *
+ * Cookie-authenticated requests rely on WordPress REST nonce handling.
+ * Application Passwords and other REST authentication methods work without a
+ * second plugin-specific nonce.
  */
 class Message_Controller {
 
@@ -57,16 +60,12 @@ class Message_Controller {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'update_message' ),
-					'permission_callback' => array( $this, 'can_manage_write' ),
+					'permission_callback' => array( $this, 'can_manage' ),
 					'args'                => array(
 						'message' => array(
 							'type'              => 'string',
 							'required'          => true,
 							'sanitize_callback' => array( Message::class, 'sanitize' ),
-						),
-						'nonce'   => array(
-							'type'     => 'string',
-							'required' => false,
 						),
 					),
 				),
@@ -75,42 +74,12 @@ class Message_Controller {
 	}
 
 	/**
-	 * Read permission: capability check.
+	 * Capability check for reading and writing the sample message.
 	 *
 	 * @return bool
 	 */
 	public function can_manage() {
 		return current_user_can( 'manage_options' );
-	}
-
-	/**
-	 * Write permission: capability check plus nonce verification.
-	 *
-	 * Cookie-authenticated REST requests already send X-WP-Nonce. This extra
-	 * plugin nonce shows the pattern for custom forms and scripts.
-	 *
-	 * @param WP_REST_Request $request Request.
-	 * @return bool|WP_Error
-	 */
-	public function can_manage_write( WP_REST_Request $request ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return false;
-		}
-
-		$nonce = $request->get_header( 'X-Pluginprefix-Nonce' );
-		if ( ! is_string( $nonce ) || '' === $nonce ) {
-			$nonce = $request->get_param( 'nonce' );
-		}
-
-		if ( ! is_string( $nonce ) || ! wp_verify_nonce( $nonce, 'pluginprefix_rest' ) ) {
-			return new WP_Error(
-				'pluginprefix_invalid_nonce',
-				__( 'The security token is missing or invalid.', 'plugin-slug' ),
-				array( 'status' => 403 )
-			);
-		}
-
-		return true;
 	}
 
 	/**

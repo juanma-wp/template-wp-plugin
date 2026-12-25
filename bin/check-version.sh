@@ -4,7 +4,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-main_file="$(ls -1 ./*.php | head -n 1)"
+mapfile -t main_files < <(grep -l -E '^[[:space:]]*\*?[[:space:]]*Plugin Name:' ./*.php || true)
+
+if [ "${#main_files[@]}" -ne 1 ]; then
+	echo "Expected exactly one plugin main file with a Plugin Name header." >&2
+	exit 1
+fi
+
+main_file="${main_files[0]}"
 header_version="$(awk -F: '/^[[:space:]]*\*?[[:space:]]*Version:/ { gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2; exit }' "$main_file")"
 readme_version="$(awk -F: '/^Stable tag:/ { gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2; exit }' readme.txt)"
 

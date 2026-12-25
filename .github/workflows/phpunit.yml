@@ -8,10 +8,10 @@ on:
     inputs:
       min_php:
         type: string
-        default: '7.4'
+        default: ''
       min_wp:
         type: string
-        default: '6.5'
+        default: ''
       latest_php:
         type: string
         default: '8.3'
@@ -31,10 +31,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read minimum versions
+        id: versions
+        run: |
+          main_file="$(grep -l -E '^[[:space:]]*\*?[[:space:]]*Plugin Name:' ./*.php | head -n 1)"
+          min_php="$(awk -F: '/Requires PHP:/ { gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2; exit }' "$main_file")"
+          min_wp="$(awk -F: '/Requires at least:/ { gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2; exit }' "$main_file")"
+          if [ -n "${{ inputs.min_php }}" ]; then min_php="${{ inputs.min_php }}"; fi
+          if [ -n "${{ inputs.min_wp }}" ]; then min_wp="${{ inputs.min_wp }}"; fi
+          echo "php=${min_php}" >> "$GITHUB_OUTPUT"
+          echo "wp=${min_wp}" >> "$GITHUB_OUTPUT"
+
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ inputs.min_php || '7.4' }}
+          php-version: ${{ steps.versions.outputs.php }}
           tools: composer:v2
           coverage: none
 
@@ -54,8 +65,8 @@ jobs:
 
       - name: Configure wp-env
         env:
-          WP_ENV_CORE: ${{ inputs.min_wp || '6.5' }}
-          WP_ENV_PHP: ${{ inputs.min_php || '7.4' }}
+          WP_ENV_CORE: ${{ steps.versions.outputs.wp }}
+          WP_ENV_PHP: ${{ steps.versions.outputs.php }}
         run: |
           python3 - << 'PY'
           import json, os

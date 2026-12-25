@@ -34,4 +34,16 @@ class SettingsPageTest extends WP_UnitTestCase {
 		\PluginNamespace\Plugin::activate();
 		$this->assertSame( '', get_option( 'pluginprefix_message' ) );
 	}
+
+	/**
+	 * Subscribers cannot manage the settings page.
+	 *
+	 * @return void
+	 */
+	public function test_settings_page_requires_manage_options() {
+		$subscriber_id = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		wp_set_current_user( $subscriber_id );
+
+		$this->assertFalse( current_user_can( 'manage_options' ) );
+	}
 }

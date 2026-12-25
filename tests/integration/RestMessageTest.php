@@ -86,12 +86,12 @@ class RestMessageTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Writes require a valid plugin nonce.
+	 * Subscribers cannot update the message.
 	 *
 	 * @return void
 	 */
-	public function test_post_requires_nonce() {
-		wp_set_current_user( $this->admin_id );
+	public function test_post_rejects_subscriber() {
+		wp_set_current_user( $this->subscriber_id );
 
 		$request = new WP_REST_Request( 'POST', '/' . Message_Controller::REST_NAMESPACE . '/message' );
 		$request->set_param( 'message', 'Updated notice' );
@@ -101,7 +101,7 @@ class RestMessageTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Administrators can update the message with a valid nonce.
+	 * Administrators can update the message.
 	 *
 	 * @return void
 	 */
@@ -109,8 +109,6 @@ class RestMessageTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->admin_id );
 
 		$request = new WP_REST_Request( 'POST', '/' . Message_Controller::REST_NAMESPACE . '/message' );
-		$request->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
-		$request->set_param( 'nonce', wp_create_nonce( 'pluginprefix_rest' ) );
 		$request->set_param( 'message', '<script>alert(1)</script>Safe text' );
 
 		$response = rest_get_server()->dispatch( $request );

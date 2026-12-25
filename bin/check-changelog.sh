@@ -44,9 +44,15 @@ changelog_body() {
 old_log="$(git show "${base}:readme.txt" 2>/dev/null | changelog_body || true)"
 new_log="$(git show "HEAD:readme.txt" 2>/dev/null | changelog_body || true)"
 
-if [ "$old_log" != "$new_log" ]; then
-	echo "Changelog section of readme.txt was updated."
-	exit 0
+normalize() {
+	printf '%s\n' "$1" | sed '/^[[:space:]]*$/d'
+}
+
+if [ "$(normalize "$old_log")" != "$(normalize "$new_log")" ]; then
+	if printf '%s\n' "$new_log" | grep -Eq '^= |^\* '; then
+		echo "Changelog section of readme.txt was updated."
+		exit 0
+	fi
 fi
 
 echo "Plugin code changed but the readme.txt Changelog section did not." >&2

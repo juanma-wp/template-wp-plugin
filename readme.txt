@@ -15,7 +15,8 @@ Sample WordPress plugin that demonstrates the template quality baseline.
 Sample Plugin is a minimal working plugin that shows the quality and security baseline expected by this template:
 
 * Settings page using the Settings API, `manage_options`, sanitizing, and escaping.
-* REST route with a capability check and a write nonce.
+* REST route with a capability check. Cookie-authenticated writes use the WordPress REST nonce.
+* Block source lives in `blocks/`. Build with `npm run build`. Repository: https://github.com/github-owner/plugin-slug
 * Sample block built with `@wordpress/scripts`.
 
 == Installation ==

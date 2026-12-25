@@ -23,7 +23,10 @@ export default function Edit( { attributes, setAttributes } ) {
 				tagName="p"
 				value={ attributes.message }
 				allowedFormats={ [] }
-				placeholder={ __( 'Write a short notice…', 'plugin-slug' ) }
+				placeholder={ __(
+					'Write a short notice…',
+					'plugin-textdomain'
+				) }
 				onChange={ ( message ) => setAttributes( { message } ) }
 			/>
 		</div>

@@ -53,7 +53,7 @@ class Message {
 		$value = self::sanitize( $value );
 
 		if ( '' === $value ) {
-			return __( 'Hello from Sample Plugin.', 'plugin-slug' );
+			return __( 'Hello from Sample Plugin.', 'plugin-textdomain' );
 		}
 
 		return $value;

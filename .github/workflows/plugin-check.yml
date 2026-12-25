@@ -36,5 +36,7 @@ jobs:
         uses: wordpress/plugin-check-action@v1
         with:
           build-dir: plugin-check/plugin-slug
-          ignore-warnings: true
+          ignore-warnings: false
+          ignore-codes: |
+            trademarked_term
           exclude-directories: 'tests,bin,node_modules,vendor'

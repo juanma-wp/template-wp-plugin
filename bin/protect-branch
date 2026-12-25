@@ -29,7 +29,8 @@ checks='[
   {"context": "Playwright"},
   {"context": "Plugin Check"},
   {"context": "Semgrep"},
-  {"context": "Gitleaks"}
+  {"context": "Gitleaks"},
+  {"context": "Changelog"}
 ]'
 
 if [ "$mode" = "--ruleset" ]; then
@@ -74,7 +75,8 @@ if [ "$mode" = "--ruleset" ]; then
           {"context": "Playwright"},
           {"context": "Plugin Check"},
           {"context": "Semgrep"},
-          {"context": "Gitleaks"}
+          {"context": "Gitleaks"},
+          {"context": "Changelog"}
         ]
       }
     }

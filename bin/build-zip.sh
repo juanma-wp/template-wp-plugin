@@ -6,11 +6,8 @@ cd "$(dirname "$0")/.."
 
 slug="${1:-}"
 if [ -z "$slug" ]; then
-	if [ -f plugin-slug.php ]; then
-		slug="plugin-slug"
-	else
-		slug="$(basename "$(ls -1 ./*.php | head -n 1)" .php)"
-	fi
+	main_file="$(grep -l -E '^[[:space:]]*\*?[[:space:]]*Plugin Name:' ./*.php | head -n 1)"
+	slug="$(basename "$main_file" .php)"
 fi
 
 if [ ! -d build ]; then

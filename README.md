@@ -16,6 +16,7 @@ npm install
 bin/init
 # or: composer init-plugin
 # or: npm run init
+# Windows without Git Bash: node bin/init.js
 ```
 
 Interactive mode asks for each value. Agents and CI can pass flags:
@@ -41,7 +42,8 @@ bin/init --yes \
 | Placeholder | Meaning |
 | --- | --- |
 | `Sample Plugin` | Human-readable plugin name |
-| `plugin-slug` | Plugin slug, text domain, and default repository name |
+| `plugin-slug` | Plugin slug and default repository name |
+| `plugin-textdomain` | Text domain |
 | `PluginNamespace` | PHP namespace |
 | `pluginprefix` / `PLUGINPREFIX` | Function, option, and constant prefix |
 | `Plugin Author` | Author name |

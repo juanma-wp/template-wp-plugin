@@ -4,9 +4,7 @@ includes:
 parameters:
 	level: 6
 	paths:
-		- plugin-slug.php
-		- uninstall.php
-		- src
+		- .
 	bootstrapFiles:
 		- tests/phpstan-bootstrap.php
 	excludePaths:
@@ -14,4 +12,6 @@ parameters:
 		- node_modules
 		- build
 		- tests
+		- languages
+		- .semgrep
 	treatPhpDocTypesAsCertain: false
