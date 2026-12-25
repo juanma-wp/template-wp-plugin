@@ -39,4 +39,4 @@
 - [ ] Behavior changes include tests
 - [ ] `composer check` and `npm run lint && npm run build` pass
 - [ ] `readme.txt` Changelog is updated, or this pull request has the `no-changelog` label
-- [ ] `docs/ARCHITECTURE.md` is updated, or an ADR was added, when structure or sensitive areas changed
+- [ ] `docs/ARCHITECTURE.md` is updated, or an ADR was added, when structure or sensitive areas changed, unless this pull request has the `skip-architecture-docs` label

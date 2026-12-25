@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fail a PR that changes structure or sensitive paths without updating
-# docs/ARCHITECTURE.md or adding an ADR. Opt out with the no-architecture-docs label.
+# docs/ARCHITECTURE.md or adding an ADR. Opt out with the skip-architecture-docs label.
 #
 # This check fails instead of warning because agent-authored pull requests
 # otherwise skip the living architecture map.
@@ -15,7 +15,7 @@ if [ -z "$base" ]; then
 fi
 
 if [ "${NO_ARCHITECTURE_DOCS:-}" = "1" ]; then
-	echo "Architecture docs check skipped (no-architecture-docs)."
+	echo "Architecture docs check skipped (skip-architecture-docs)."
 	exit 0
 fi
 
@@ -54,7 +54,7 @@ if [ "$docs_touched" -eq 1 ]; then
 fi
 
 echo "Structure or sensitive paths changed without updating docs/ARCHITECTURE.md or adding an ADR." >&2
-echo "Update the architecture map, add an ADR, or label the pull request no-architecture-docs." >&2
+echo "Update the architecture map, add an ADR, or label the pull request skip-architecture-docs." >&2
 echo "Changed files:" >&2
 echo "$changed" >&2
 exit 1

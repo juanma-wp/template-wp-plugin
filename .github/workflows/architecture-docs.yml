@@ -22,5 +22,5 @@ jobs:
 
       - name: Check architecture docs
         env:
-          NO_ARCHITECTURE_DOCS: ${{ contains(github.event.pull_request.labels.*.name, 'no-architecture-docs') && '1' || '0' }}
+          NO_ARCHITECTURE_DOCS: ${{ contains(github.event.pull_request.labels.*.name, 'skip-architecture-docs') && '1' || '0' }}
         run: bash bin/check-architecture-docs.sh "${{ inputs.base_sha || github.event.pull_request.base.sha }}"

@@ -62,7 +62,7 @@ bin/init --yes \
 | Semgrep | Custom security rules (`eval`, unsafe unserialize, disabled TLS verification, missing REST permission callbacks) |
 | Gitleaks | Secret scanning |
 | Changelog | Pull requests that change plugin code must update `readme.txt` unless labeled `no-changelog` |
-| Architecture docs | Pull requests that change structure or sensitive paths must update `docs/ARCHITECTURE.md` or add an ADR, unless labeled `no-architecture-docs` |
+| Architecture docs | Pull requests that change structure or sensitive paths must update `docs/ARCHITECTURE.md` or add an ADR, unless labeled `skip-architecture-docs` |
 | PR explainer | Posts one English walkthrough comment per pull request when `PR_EXPLAINER_API_KEY` is set |
 
 Reusable workflows (`workflow_call`) live in `.github/workflows/` so other repositories can call the same jobs. Required check names are the job `name` values listed in `.github/branch-protection.md`.
@@ -104,7 +104,7 @@ wp-env serves the site at http://localhost:8888. Default credentials are `admin`
 
 ## Architecture docs check
 
-This check fails when a pull request changes plugin structure or sensitive paths without updating `docs/ARCHITECTURE.md` or adding an ADR. It fails instead of warning because agent-authored pull requests otherwise skip the living map. Use the `no-architecture-docs` label only for a documented exception.
+This check fails when a pull request changes plugin structure or sensitive paths without updating `docs/ARCHITECTURE.md` or adding an ADR. It fails instead of warning because agent-authored pull requests otherwise skip the living map. Use the `skip-architecture-docs` label only for a documented exception.
 
 ## Branch protection
 

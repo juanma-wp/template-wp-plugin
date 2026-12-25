@@ -53,7 +53,7 @@ npm run test:e2e
 - Admin writes check capability and nonce. REST writes check capability; cookie auth uses the WordPress REST nonce.
 - Output is escaped at the point of output.
 - `readme.txt` changelog is updated for user-facing changes.
-- `docs/ARCHITECTURE.md` is updated when structure, entry points, hooks, routes, blocks, data flow, or sensitive areas change.
+- `docs/ARCHITECTURE.md` is updated when structure, entry points, hooks, routes, blocks, data flow, or sensitive areas change, unless the pull request has the `skip-architecture-docs` label.
 - A new ADR is added under `docs/decisions/` for a significant technical decision.
 - The pull request description is written for a reader who did not write the code.
 

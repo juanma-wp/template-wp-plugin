@@ -14,7 +14,7 @@ This repository is a GitHub template for WordPress plugins that are written most
 - Enforce PHPCS with the WordPress ruleset, PHPStan level 6, unit and integration tests, Playwright, Plugin Check, Semgrep, and Gitleaks.
 - Keep a living `docs/ARCHITECTURE.md` and ADRs so a human can follow structure and significant decisions.
 - Explain each pull request in a single English comment when `PR_EXPLAINER_API_KEY` is set, and skip cleanly when it is not.
-- Fail CI when structure or sensitive paths change without an architecture or ADR update, unless the pull request has the `no-architecture-docs` label.
+- Fail CI when structure or sensitive paths change without an architecture or ADR update, unless the pull request has the `skip-architecture-docs` label.
 
 ## Consequences
 
