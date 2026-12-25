@@ -53,6 +53,9 @@ npm run test:e2e
 - Admin writes check capability and nonce. REST writes check capability; cookie auth uses the WordPress REST nonce.
 - Output is escaped at the point of output.
 - `readme.txt` changelog is updated for user-facing changes.
+- `docs/ARCHITECTURE.md` is updated when structure, entry points, hooks, routes, blocks, data flow, or sensitive areas change.
+- A new ADR is added under `docs/decisions/` for a significant technical decision.
+- The pull request description is written for a reader who did not write the code.
 
 ## Agent threats
 
@@ -61,6 +64,12 @@ npm run test:e2e
 - Do not widen workflow `permissions` without a documented reason.
 - Do not disable Husky or add broad `phpcs:ignore` comments.
 - Treat `permission_callback => __return_true` as an explicit, reviewed decision.
+
+## Code understanding
+
+- Keep `docs/ARCHITECTURE.md` accurate. It is the living map of modules, entry points, and data flow.
+- Record significant technical decisions in `docs/decisions/` using `0000-template.md`.
+- In pull request descriptions, explain what changed, why, the reading order, risks, and how a human can test the change.
 
 ## Sensitive areas
 

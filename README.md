@@ -62,6 +62,8 @@ bin/init --yes \
 | Semgrep | Custom security rules (`eval`, unsafe unserialize, disabled TLS verification, missing REST permission callbacks) |
 | Gitleaks | Secret scanning |
 | Changelog | Pull requests that change plugin code must update `readme.txt` unless labeled `no-changelog` |
+| Architecture docs | Pull requests that change structure or sensitive paths must update `docs/ARCHITECTURE.md` or add an ADR, unless labeled `no-architecture-docs` |
+| PR explainer | Posts one English walkthrough comment per pull request when `PR_EXPLAINER_API_KEY` is set |
 
 Reusable workflows (`workflow_call`) live in `.github/workflows/` so other repositories can call the same jobs. Required check names are the job `name` values listed in `.github/branch-protection.md`.
 
@@ -73,11 +75,21 @@ Reusable workflows (`workflow_call`) live in `.github/workflows/` so other repos
 4. Run `composer check` and `npm run lint && npm run build`.
 5. Open a pull request using the checklist.
 6. Wait for CI.
-7. Automated review runs when `CLAUDE_CODE_OAUTH_TOKEN` is set. Bugbot rules live in `.cursor/BUGBOT.md`.
+7. Automated review runs when `CLAUDE_CODE_OAUTH_TOKEN` is set. The PR explainer posts a walkthrough when `PR_EXPLAINER_API_KEY` is set. Bugbot rules live in `.cursor/BUGBOT.md`.
 8. A human approves.
 9. Tag a release. The release workflow checks version consistency, builds a zip with `.distignore`, and deploys to WordPress.org only when `SVN_USERNAME` and `SVN_PASSWORD` exist.
 
-Read `AGENTS.md` before asking an agent to change plugin code. WordPress-specific skills: https://github.com/WordPress/agent-skills
+Read `AGENTS.md` and `docs/ARCHITECTURE.md` before asking an agent to change plugin code. WordPress-specific skills: https://github.com/WordPress/agent-skills
+
+## Pull request explainer
+
+The explainer helps the human owner understand agent-written diffs.
+
+1. Add a repository secret named `PR_EXPLAINER_API_KEY`.
+2. Optional: set repository variables `PR_EXPLAINER_API_URL` and `PR_EXPLAINER_MODEL`. The defaults are the OpenAI Chat Completions URL and `gpt-4o-mini`.
+3. Open or update a pull request from this repository. Fork pull requests are skipped.
+
+If the secret is absent, the job stays green and posts nothing. The workflow checks out the base commit only, reads the diff through the GitHub API, and never runs pull request code with the secret. It updates one comment marked `pr-explainer`.
 
 ## Local development
 
@@ -89,6 +101,10 @@ npm run env:start
 ```
 
 wp-env serves the site at http://localhost:8888. Default credentials are `admin` / `password`.
+
+## Architecture docs check
+
+This check fails when a pull request changes plugin structure or sensitive paths without updating `docs/ARCHITECTURE.md` or adding an ADR. It fails instead of warning because agent-authored pull requests otherwise skip the living map. Use the `no-architecture-docs` label only for a documented exception.
 
 ## Branch protection
 

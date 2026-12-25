@@ -480,6 +480,7 @@ npm run test:e2e
 \`\`\`
 
 See \`AGENTS.md\` for the agent workflow and definition of done.
+See \`docs/ARCHITECTURE.md\` for the living map of modules, entry points, and sensitive areas.
 `;
 	fs.writeFileSync( path.join( ROOT, 'README.md' ), readme );
 }

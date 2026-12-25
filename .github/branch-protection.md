@@ -23,5 +23,6 @@ Required check names:
 - `Semgrep`
 - `Gitleaks`
 - `Changelog`
+- `Architecture docs`
 
 Use `bin/protect-branch owner/repo --ruleset` to create a repository ruleset instead of classic branch protection.

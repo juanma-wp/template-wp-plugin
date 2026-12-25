@@ -30,7 +30,8 @@ checks='[
   {"context": "Plugin Check"},
   {"context": "Semgrep"},
   {"context": "Gitleaks"},
-  {"context": "Changelog"}
+  {"context": "Changelog"},
+  {"context": "Architecture docs"}
 ]'
 
 if [ "$mode" = "--ruleset" ]; then
@@ -76,7 +77,8 @@ if [ "$mode" = "--ruleset" ]; then
           {"context": "Plugin Check"},
           {"context": "Semgrep"},
           {"context": "Gitleaks"},
-          {"context": "Changelog"}
+          {"context": "Changelog"},
+          {"context": "Architecture docs"}
         ]
       }
     }
