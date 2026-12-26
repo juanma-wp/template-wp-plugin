@@ -21,6 +21,13 @@
     "env:stop": "wp-env stop",
     "env:destroy": "wp-env destroy",
     "test:e2e": "playwright test",
+    "docs:prepare": "node bin/prepare-docs-site.js",
+    "docs:dev": "npm --prefix docs-site run dev",
+    "docs:build": "npm --prefix docs-site run build",
+    "docs:sync": "node bin/check-docs-sync.js",
+    "docs:site-content": "node bin/check-docs-site-content.js",
+    "docs:sync-readme": "node bin/sync-listing.js",
+    "test:docs": "node --test tests/scripts/*.test.js",
     "prepare": "husky"
   },
   "lint-staged": {

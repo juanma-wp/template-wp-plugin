@@ -14,4 +14,5 @@ parameters:
 		- tests
 		- languages
 		- .semgrep
+		- docs-site
 	treatPhpDocTypesAsCertain: false
