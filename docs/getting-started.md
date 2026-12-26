@@ -1,7 +1,6 @@
----
-title: Getting started
-description: Install Sample Plugin and save the sample message.
----
+# Getting started
+
+Install Sample Plugin and save the sample message.
 
 ## Requirements
 
@@ -15,6 +14,8 @@ description: Install Sample Plugin and save the sample message.
 3. Open **Settings → Sample Plugin**.
 4. Enter a sample message and save the form.
 
+See [Configuration](configuration.md) for the option name, capability, REST route, and block registration.
+
 ## Local development
 
 ```sh
@@ -26,8 +27,10 @@ npm run env:start
 
 wp-env serves the site at `http://localhost:8888`. Default credentials are `admin` / `password`.
 
-To preview this documentation site:
+To preview the documentation site:
 
 ```sh
 npm run docs:dev
 ```
+
+The site is built from the Markdown files in [`docs/`](index.md).

@@ -90,3 +90,34 @@ describe( 'docs sync check', () => {
 		assert.match( result.stderr, /README\.md is missing feature line/ );
 	} );
 } );
+
+describe( 'docs site content check', () => {
+	it( 'passes when docs-site contains only allowed config', () => {
+		const result = spawnSync( process.execPath, [ 'bin/check-docs-site-content.js' ], {
+			cwd: ROOT,
+			encoding: 'utf8',
+		} );
+		assert.equal( result.status, 0, result.stderr || result.stdout );
+	} );
+} );
+
+describe( 'docs site prepare', () => {
+	it( 'rewrites GitHub markdown links for the site copy', () => {
+		const result = spawnSync( process.execPath, [ 'bin/prepare-docs-site.js' ], {
+			cwd: ROOT,
+			encoding: 'utf8',
+		} );
+		assert.equal( result.status, 0, result.stderr || result.stdout );
+		const home = fs.readFileSync(
+			path.join( ROOT, 'docs-site', 'src', 'content', 'docs', 'index.md' ),
+			'utf8'
+		);
+		assert.match( home, /\[Getting started\]\(getting-started\/\)/ );
+		assert.doesNotMatch( home, /getting-started\.md/ );
+		const feature = fs.readFileSync(
+			path.join( ROOT, 'docs-site', 'src', 'content', 'docs', 'features', 'settings-page.md' ),
+			'utf8'
+		);
+		assert.match( feature, /\[Configuration\]\(\.\.\/\.\.\/configuration\/\)/ );
+	} );
+} );

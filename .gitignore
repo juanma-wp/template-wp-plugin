@@ -3,9 +3,7 @@
 /docs-site/node_modules/
 /docs-site/dist/
 /docs-site/.astro/
-/docs-site/src/content/docs/features/*.md
-/docs-site/src/content/docs/faq.md
-/docs-site/src/content/docs/changelog.md
+/docs-site/src/content/docs/
 /build-zip/
 /wordpress/
 /.wp-env/

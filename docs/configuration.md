@@ -1,7 +1,6 @@
----
-title: Configuration
-description: Settings, capability, REST route, and block configuration for Sample Plugin.
----
+# Configuration
+
+Settings, capability, REST route, and block configuration for Sample Plugin.
 
 ## Settings
 
@@ -12,6 +11,8 @@ description: Settings, capability, REST route, and block configuration for Sampl
 | Option | `pluginprefix_message` |
 | Sanitize | `sanitize_text_field()` through `Message::sanitize()` |
 
+The settings screen is described in [Settings page](features/settings-page.md).
+
 ## REST API
 
 | Item | Value |
@@ -21,7 +22,7 @@ description: Settings, capability, REST route, and block configuration for Sampl
 | Methods | `GET`, `POST` |
 | Permission | `manage_options` |
 
-Cookie-authenticated `POST` requests use the WordPress REST nonce.
+Cookie-authenticated `POST` requests use the WordPress REST nonce. See [REST message route](features/rest-message.md).
 
 ## Block
 
@@ -31,4 +32,4 @@ Cookie-authenticated `POST` requests use the WordPress REST nonce.
 | Source | `blocks/sample-notice/` |
 | Compiled assets | `build/sample-notice/` |
 
-Run `npm run build` after editing the block source.
+Run `npm run build` after editing the block source. See [Sample notice block](features/sample-notice-block.md).

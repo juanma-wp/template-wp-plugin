@@ -10,8 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "predev": "node ../bin/generate-docs-site.js",
-    "prebuild": "node ../bin/generate-docs-site.js"
+    "predev": "node ../bin/prepare-docs-site.js",
+    "prebuild": "node ../bin/prepare-docs-site.js"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",

@@ -5,11 +5,15 @@ order: 20
 listing: true
 ---
 
+# REST message route
+
 The plugin registers `GET` and `POST` routes at `/wp-json/plugin-slug/v1/message`.
 
 Both routes require `manage_options`. Cookie-authenticated writes also use the WordPress REST nonce. Application Passwords and other REST authentication methods work without a second plugin-specific nonce.
 
 `POST` accepts a `message` string, sanitizes it, and returns the stored value as JSON.
+
+See [Configuration](../configuration.md).
 
 ## FAQ
 

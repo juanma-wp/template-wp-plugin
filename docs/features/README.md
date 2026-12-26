@@ -49,5 +49,5 @@ Plugin-wide questions live in `docs/faq.md` with `##` questions.
 1. Add or edit the feature file.
 2. Run `node bin/sync-listing.js` to refresh the README feature list.
 3. Copy any new Description, FAQ, or screenshot caption text into `readme.txt`.
-4. Update `CHANGELOG.md` and the `readme.txt` Changelog.
+4. Update `docs/changelog.md` and the `readme.txt` Changelog.
 5. Run `node bin/check-docs-sync.js`.

@@ -29,6 +29,9 @@ jobs:
           cache: npm
           cache-dependency-path: docs-site/package-lock.json
 
+      - name: Check docs-site content
+        run: node bin/check-docs-site-content.js
+
       - name: Install docs dependencies
         run: npm ci --prefix docs-site --no-audit --no-fund
 

@@ -33,7 +33,7 @@ function main() {
 	const listed = listingFeatures( features );
 	const readmePath = path.join( ROOT, 'README.md' );
 	const pluginReadmePath = path.join( ROOT, 'readme.txt' );
-	const changelogPath = path.join( ROOT, 'CHANGELOG.md' );
+	const changelogPath = path.join( ROOT, 'docs', 'changelog.md' );
 
 	if ( ! listed.length ) {
 		errors.push( 'docs/features must contain at least one listing feature with title and summary.' );
@@ -114,7 +114,7 @@ function main() {
 	}
 
 	if ( ! fs.existsSync( changelogPath ) ) {
-		errors.push( 'CHANGELOG.md is missing.' );
+		errors.push( 'docs/changelog.md is missing.' );
 	} else {
 		const changelog = fs.readFileSync( changelogPath, 'utf8' );
 		const versions = [ ...changelog.matchAll( /^## \[?(\d+\.\d+(?:\.\d+)?)\]?/gm ) ].map(
@@ -123,7 +123,7 @@ function main() {
 		const pluginChangelog = readmeSection( pluginReadme, 'Changelog' );
 		for ( const version of versions ) {
 			if ( ! pluginChangelog.includes( `= ${ version } =` ) ) {
-				errors.push( `readme.txt Changelog is missing version ${ version } from CHANGELOG.md.` );
+				errors.push( `readme.txt Changelog is missing version ${ version } from docs/changelog.md.` );
 			}
 		}
 	}

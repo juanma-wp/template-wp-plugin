@@ -499,7 +499,7 @@ npm run docs:build
 
 See \`AGENTS.md\` for the agent workflow and definition of done.
 See \`docs/ARCHITECTURE.md\` for the living map of modules, entry points, and sensitive areas.
-See \`docs/features\` for the user-facing feature source of truth.
+See \`docs/\` for the documentation source of truth.
 `;
 	fs.writeFileSync( path.join( ROOT, 'README.md' ), readme );
 }

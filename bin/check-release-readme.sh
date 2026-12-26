@@ -39,8 +39,8 @@ if ! grep -Eq "^= ${version} =" readme.txt; then
 	echo "readme.txt Changelog is missing an entry for ${version}." >&2
 	exit 1
 fi
-if [ -f CHANGELOG.md ] && ! grep -Eq "^## \\[?${version}\\]?" CHANGELOG.md; then
-	echo "CHANGELOG.md is missing an entry for ${version}." >&2
+if [ -f docs/changelog.md ] && ! grep -Eq "^## \\[?${version}\\]?" docs/changelog.md; then
+	echo "docs/changelog.md is missing an entry for ${version}." >&2
 	exit 1
 fi
 

@@ -7,9 +7,13 @@ screenshot: screenshot-2.png
 screenshot_caption: Sample notice block in the editor.
 ---
 
+# Sample notice block
+
 The **Sample Notice** block is registered from the compiled metadata in `build/sample-notice`. Edit the source in `blocks/sample-notice/`, then run `npm run build` and commit the compiled assets.
 
 The block stores a short notice in its `message` attribute and renders that notice on the front end.
+
+See [Configuration](../configuration.md).
 
 ## FAQ
 

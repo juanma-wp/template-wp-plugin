@@ -2,6 +2,8 @@
 
 Living map of Sample Plugin. Update this file when modules, entry points, hooks, REST routes, blocks, data flow, or sensitive areas change.
 
+Related: [documentation home](index.md), [decision records](decisions/0002-docs-system.md), [getting started](getting-started.md).
+
 ## Purpose
 
 Sample Plugin stores one admin-managed message and exposes it through a settings page, a REST route, and a sample block. It is the reference shape for plugins generated from this template.
@@ -20,10 +22,11 @@ Sample Plugin stores one admin-managed message and exposes it through a settings
 | `blocks/sample-notice/` | Block source built by `@wordpress/scripts` |
 | `build/sample-notice/` | Compiled block assets loaded by WordPress |
 | `uninstall.php` | Deletes `pluginprefix_message` on uninstall, including multisite blogs |
-| `docs/features/` | Source of truth for user-facing features |
-| `docs/faq.md` | Plugin-wide FAQ entries copied into `readme.txt` |
-| `docs-site/` | Astro Starlight documentation site generated from the feature docs |
-| `CHANGELOG.md` | User-facing changelog kept in sync with `readme.txt` |
+| `docs/` | Single source of truth for documentation, readable on GitHub as Markdown |
+| `docs/features/` | User-facing feature pages and listing metadata |
+| `docs/faq.md` | FAQ page copied into `readme.txt` |
+| `docs/changelog.md` | Changelog page kept in sync with `readme.txt` |
+| `docs-site/` | Astro Starlight config, theme, and build glue only |
 | `.wordpress-org/` | WordPress.org banners, icons, and screenshots |
 
 ## Entry points
@@ -102,27 +105,27 @@ Review these carefully:
 
 ```mermaid
 flowchart TD
-  features["docs/features/*.md"] --> docsSite["docs-site Starlight pages"]
-  features --> readme["README.md feature list"]
+  docs["docs/*.md"] --> prepare["bin/prepare-docs-site.js"]
+  prepare --> docsSite["Starlight site"]
+  features["docs/features/*.md"] --> readme["README.md feature list"]
   features --> listing["readme.txt Description, FAQ, Screenshots"]
   faq["docs/faq.md"] --> listing
-  faq --> docsSite
-  changelog["CHANGELOG.md"] --> docsSite
-  changelog --> listing
+  changelog["docs/changelog.md"] --> listing
   assets[".wordpress-org/"] --> wporg["WordPress.org listing"]
   listing --> wporg
   docsSite --> pages["GitHub Pages"]
 ```
 
-1. Edit a feature file in `docs/features` when user-facing behavior changes.
-2. `bin/generate-docs-site.js` writes the Starlight Features, FAQ, and Changelog pages.
-3. `bin/check-docs-sync.js` fails when `README.md` or `readme.txt` drift from those feature files.
+1. Edit Markdown files in `docs/` when documentation changes. Those files are the source of truth and stay readable on GitHub.
+2. `bin/prepare-docs-site.js` copies `docs/` into the Starlight content directory at build time. The copied tree is not committed.
+3. `bin/check-docs-sync.js` fails when `README.md` or `readme.txt` drift from `docs/features`, `docs/faq.md`, and `docs/changelog.md`.
 4. `bin/check-docs-impact.sh` fails a pull request that changes `src/`, `blocks/`, REST, settings, or hooks without updating feature docs and a changelog, unless the pull request has the `skip-docs-impact` label.
-5. A tagged release validates `Stable tag`, `Tested up to`, and the changelog entry, then deploys the plugin and `.wordpress-org` assets when SVN secrets exist.
-6. A separate listing workflow can publish `readme.txt` and `.wordpress-org` changes between releases. It stays gated on the same secrets.
+5. `bin/check-docs-site-content.js` fails when `docs-site/` contains committed content files outside the allowed config.
+6. A tagged release validates `Stable tag`, `Tested up to`, and the changelog entry, then deploys the plugin and `.wordpress-org` assets when SVN secrets exist.
+7. A separate listing workflow can publish `readme.txt` and `.wordpress-org` changes between releases. It stays gated on the same secrets.
 
 ## Generated assets
 
 Edit `blocks/sample-notice/`. Run `npm run build` and commit `build/sample-notice/`. CI fails if the committed build does not match the source.
 
-Edit `docs/features`. Run `npm run docs:build` to regenerate and build `docs-site/`. Do not edit generated Starlight pages under `docs-site/src/content/docs/features/`.
+Edit Markdown files in `docs/`. Run `npm run docs:build` to copy those files into the site and build `docs-site/`. Do not add documentation pages under `docs-site/`.

@@ -74,7 +74,8 @@ bin/init --yes \
 | Changelog | Pull requests that change plugin code must update `readme.txt` unless labeled `no-changelog` |
 | Architecture docs | Pull requests that change structure or sensitive paths must update `docs/ARCHITECTURE.md` or add an ADR, unless labeled `skip-architecture-docs` |
 | Docs impact | Pull requests that change user-facing code must update `docs/features` and a changelog, unless labeled `skip-docs-impact`. README and `readme.txt` must stay in sync with the feature docs |
-| Docs site build | Builds the Astro Starlight site in `docs-site/` |
+| Docs site build | Builds the Astro Starlight site from `docs/` |
+| Docs site content | Fails when `docs-site/` contains committed content files outside the allowed config |
 | PR explainer | Posts one English walkthrough comment for same-repo pull requests, and for fork pull requests only after a maintainer adds `explain-pr` |
 
 Reusable workflows (`workflow_call`) live in `.github/workflows/` so other repositories can call the same jobs. Required check names are the job `name` values listed in `.github/branch-protection.md`.
@@ -109,11 +110,13 @@ This policy exists because each explanation spends API credit, and a fork or bot
 
 ## Documentation
 
-User-facing features live in `docs/features`. Those files feed:
+Documentation lives in `docs/` as plain Markdown that is readable on GitHub. That folder is the single source of truth for:
 
 - The feature list in this README
 - The Astro Starlight site in `docs-site/`
 - The WordPress.org listing in `readme.txt` and `.wordpress-org/`
+
+`docs-site/` contains only site config, theme, and build glue. The build copies `docs/` into the site; those generated pages are not committed.
 
 ```sh
 npm run docs:sync-readme

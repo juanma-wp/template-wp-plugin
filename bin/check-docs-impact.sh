@@ -49,7 +49,7 @@ while IFS= read -r path; do
 		docs/features/* | docs/faq.md)
 			features_touched=1
 			;;
-		CHANGELOG.md)
+		docs/changelog.md)
 			changelog_touched=1
 			;;
 		.wordpress-org/*)
@@ -100,7 +100,7 @@ if [ "$features_touched" -eq 0 ]; then
 	status=1
 fi
 if [ "$changelog_touched" -eq 0 ]; then
-	echo "User-facing code changed without updating CHANGELOG.md or the readme.txt Changelog." >&2
+	echo "User-facing code changed without updating docs/changelog.md or the readme.txt Changelog." >&2
 	status=1
 fi
 if [ "$ui" -eq 1 ] && [ "$screenshots_touched" -eq 0 ]; then

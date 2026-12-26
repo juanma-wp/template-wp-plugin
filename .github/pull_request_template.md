@@ -32,7 +32,7 @@
 
 ## User-facing documentation
 
-<!-- If this pull request changes a user-facing feature, list the docs/features file, README feature line, readme.txt Description/FAQ/changelog/screenshots, CHANGELOG.md, and any .wordpress-org screenshot updates. If the change is internal, say so and add the `skip-docs-impact` label when the docs-impact check would otherwise fail. -->
+<!-- If this pull request changes a user-facing feature, list the docs/features file, README feature line, readme.txt Description/FAQ/changelog/screenshots, docs/changelog.md, and any .wordpress-org screenshot updates. If the change is internal, say so and add the `skip-docs-impact` label when the docs-impact check would otherwise fail. -->
 
 ## Checklist
 
@@ -43,5 +43,5 @@
 - [ ] Behavior changes include tests
 - [ ] `composer check` and `npm run lint && npm run build` pass
 - [ ] `readme.txt` Changelog is updated, or this pull request has the `no-changelog` label
-- [ ] User-facing changes update `docs/features`, `README.md`, the `readme.txt` listing, `CHANGELOG.md`, and screenshots when the UI changed, unless this pull request has the `skip-docs-impact` label
+- [ ] User-facing changes update `docs/features`, `README.md`, the `readme.txt` listing, `docs/changelog.md`, and screenshots when the UI changed, unless this pull request has the `skip-docs-impact` label
 - [ ] `docs/ARCHITECTURE.md` is updated, or an ADR was added, when structure or sensitive areas changed, unless this pull request has the `skip-architecture-docs` label
