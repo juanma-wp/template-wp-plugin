@@ -18,6 +18,8 @@ This is a WordPress plugin. Flag the items below as blocking unless the pull req
 
 - Flag a bug fix that does not add or update a test.
 - Flag a change under plugin PHP, `blocks/`, `build/`, or `languages/` that does not edit the `== Changelog ==` section of `readme.txt`, unless the pull request has the `no-changelog` label.
+- Flag a user-facing change under `src/`, `blocks/`, REST routes, settings, or hooks that does not update `docs/features` and a changelog, unless the pull request has the `skip-docs-impact` label.
+- Flag a UI change that does not update `.wordpress-org` screenshots or `readme.txt` screenshot captions.
 
 ## Do not flag
 

@@ -31,7 +31,9 @@ checks='[
   {"context": "Semgrep"},
   {"context": "Gitleaks"},
   {"context": "Changelog"},
-  {"context": "Architecture docs"}
+  {"context": "Architecture docs"},
+  {"context": "docs-impact"},
+  {"context": "Docs site build"}
 ]'
 
 if [ "$mode" = "--ruleset" ]; then
@@ -78,7 +80,9 @@ if [ "$mode" = "--ruleset" ]; then
           {"context": "Semgrep"},
           {"context": "Gitleaks"},
           {"context": "Changelog"},
-          {"context": "Architecture docs"}
+          {"context": "Architecture docs"},
+          {"context": "docs-impact"},
+          {"context": "Docs site build"}
         ]
       }
     }

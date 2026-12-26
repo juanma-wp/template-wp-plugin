@@ -20,6 +20,8 @@ const SKIP_DIRS = new Set( [
 	'vendor',
 	'playwright-report',
 	'test-results',
+	'dist',
+	'.astro',
 ] );
 
 const TEXT_EXT = new Set( [
@@ -28,6 +30,7 @@ const TEXT_EXT = new Set( [
 	'.jsx',
 	'.json',
 	'.md',
+	'.mdx',
 	'.txt',
 	'.xml',
 	'.yml',
@@ -38,6 +41,11 @@ const TEXT_EXT = new Set( [
 	'.css',
 	'.svg',
 	'.html',
+	'.astro',
+	'.mjs',
+	'.cjs',
+	'.ts',
+	'.mts',
 	'.pot',
 	'.editorconfig',
 	'.gitignore',
@@ -463,9 +471,17 @@ function stripInitFromManifests() {
 }
 
 function writePluginReadme( values ) {
+	const { loadFeatures, featureListMarkdown } = require( './lib/feature-docs' );
+	const features = featureListMarkdown( loadFeatures( ROOT ) );
 	const readme = `# ${ values.name }
 
 WordPress plugin generated from the agent-ready template.
+
+## Features
+
+<!-- docs-features:start -->
+${ features }
+<!-- docs-features:end -->
 
 ## Commands
 
@@ -477,10 +493,13 @@ npm run lint && npm run build
 npm run env:start
 composer test-integration
 npm run test:e2e
+npm run docs:sync
+npm run docs:build
 \`\`\`
 
 See \`AGENTS.md\` for the agent workflow and definition of done.
 See \`docs/ARCHITECTURE.md\` for the living map of modules, entry points, and sensitive areas.
+See \`docs/features\` for the user-facing feature source of truth.
 `;
 	fs.writeFileSync( path.join( ROOT, 'README.md' ), readme );
 }

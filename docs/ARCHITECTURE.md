@@ -20,6 +20,11 @@ Sample Plugin stores one admin-managed message and exposes it through a settings
 | `blocks/sample-notice/` | Block source built by `@wordpress/scripts` |
 | `build/sample-notice/` | Compiled block assets loaded by WordPress |
 | `uninstall.php` | Deletes `pluginprefix_message` on uninstall, including multisite blogs |
+| `docs/features/` | Source of truth for user-facing features |
+| `docs/faq.md` | Plugin-wide FAQ entries copied into `readme.txt` |
+| `docs-site/` | Astro Starlight documentation site generated from the feature docs |
+| `CHANGELOG.md` | User-facing changelog kept in sync with `readme.txt` |
+| `.wordpress-org/` | WordPress.org banners, icons, and screenshots |
 
 ## Entry points
 
@@ -93,6 +98,31 @@ Review these carefully:
 - `uninstall.php` multisite cleanup
 - Any future `$wpdb` query, upload, remote request, or redirect
 
+## Documentation flow
+
+```mermaid
+flowchart TD
+  features["docs/features/*.md"] --> docsSite["docs-site Starlight pages"]
+  features --> readme["README.md feature list"]
+  features --> listing["readme.txt Description, FAQ, Screenshots"]
+  faq["docs/faq.md"] --> listing
+  faq --> docsSite
+  changelog["CHANGELOG.md"] --> docsSite
+  changelog --> listing
+  assets[".wordpress-org/"] --> wporg["WordPress.org listing"]
+  listing --> wporg
+  docsSite --> pages["GitHub Pages"]
+```
+
+1. Edit a feature file in `docs/features` when user-facing behavior changes.
+2. `bin/generate-docs-site.js` writes the Starlight Features, FAQ, and Changelog pages.
+3. `bin/check-docs-sync.js` fails when `README.md` or `readme.txt` drift from those feature files.
+4. `bin/check-docs-impact.sh` fails a pull request that changes `src/`, `blocks/`, REST, settings, or hooks without updating feature docs and a changelog, unless the pull request has the `skip-docs-impact` label.
+5. A tagged release validates `Stable tag`, `Tested up to`, and the changelog entry, then deploys the plugin and `.wordpress-org` assets when SVN secrets exist.
+6. A separate listing workflow can publish `readme.txt` and `.wordpress-org` changes between releases. It stays gated on the same secrets.
+
 ## Generated assets
 
 Edit `blocks/sample-notice/`. Run `npm run build` and commit `build/sample-notice/`. CI fails if the committed build does not match the source.
+
+Edit `docs/features`. Run `npm run docs:build` to regenerate and build `docs-site/`. Do not edit generated Starlight pages under `docs-site/src/content/docs/features/`.

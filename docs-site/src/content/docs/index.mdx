@@ -1,0 +1,33 @@
+---
+title: Sample Plugin
+description: Store a sample message and show it in settings, REST, and a block.
+template: splash
+hero:
+  tagline: Sample Plugin stores one admin-managed message and exposes it through a settings page, a REST route, and a sample block.
+  actions:
+    - text: Getting started
+      link: getting-started/
+      icon: right-arrow
+    - text: Features
+      link: features/settings-page/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Documentation map
+
+<CardGrid>
+	<Card title="Getting started" icon="rocket">
+		Install the plugin, open the settings page, and confirm the sample message is stored.
+	</Card>
+	<Card title="Features" icon="puzzle">
+		Each user-facing feature has its own page, generated from `docs/features`.
+	</Card>
+	<Card title="Configuration" icon="setting">
+		See the option name, capability, REST route, and block registration.
+	</Card>
+	<Card title="FAQ" icon="information">
+		Read listing answers that also appear on WordPress.org.
+	</Card>
+</CardGrid>

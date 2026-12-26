@@ -10,6 +10,7 @@
 	<exclude-pattern>*/languages/*</exclude-pattern>
 	<exclude-pattern>*/tests/*</exclude-pattern>
 	<exclude-pattern>*/.semgrep/*</exclude-pattern>
+	<exclude-pattern>*/docs-site/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>

@@ -4,6 +4,16 @@ GitHub template for WordPress plugins that are developed mostly by AI coding age
 
 This repository is meant to be used from any GitHub owner or organization. Placeholder values are rewritten by `bin/init`. Nothing in the plugin code is tied to a specific author, slug, namespace, prefix, text domain, or URL.
 
+## Features
+
+The sample plugin ships these user-facing features. After `bin/init`, keep this list in sync with `docs/features`.
+
+<!-- docs-features:start -->
+- **Settings page**: Save a sample message from Settings → Sample Plugin.
+- **REST message route**: Read and update the sample message through a capability-checked REST route.
+- **Sample notice block**: Insert a sample notice block built with @wordpress/scripts.
+<!-- docs-features:end -->
+
 ## Use this template
 
 1. On GitHub, mark this repository as a **Template repository** (Settings → Template repository) if it is not already marked.
@@ -63,6 +73,8 @@ bin/init --yes \
 | Gitleaks | Secret scanning |
 | Changelog | Pull requests that change plugin code must update `readme.txt` unless labeled `no-changelog` |
 | Architecture docs | Pull requests that change structure or sensitive paths must update `docs/ARCHITECTURE.md` or add an ADR, unless labeled `skip-architecture-docs` |
+| Docs impact | Pull requests that change user-facing code must update `docs/features` and a changelog, unless labeled `skip-docs-impact`. README and `readme.txt` must stay in sync with the feature docs |
+| Docs site build | Builds the Astro Starlight site in `docs-site/` |
 | PR explainer | Posts one English walkthrough comment for same-repo pull requests, and for fork pull requests only after a maintainer adds `explain-pr` |
 
 Reusable workflows (`workflow_call`) live in `.github/workflows/` so other repositories can call the same jobs. Required check names are the job `name` values listed in `.github/branch-protection.md`.
@@ -77,7 +89,7 @@ Reusable workflows (`workflow_call`) live in `.github/workflows/` so other repos
 6. Wait for CI.
 7. Automated review runs when `CLAUDE_CODE_OAUTH_TOKEN` is set. The PR explainer posts a walkthrough when `PR_EXPLAINER_API_KEY` is set. Bugbot rules live in `.cursor/BUGBOT.md`.
 8. A human approves.
-9. Tag a release. The release workflow checks version consistency, builds a zip with `.distignore`, and deploys to WordPress.org only when `SVN_USERNAME` and `SVN_PASSWORD` exist.
+9. Tag a release. The release workflow checks version consistency and `readme.txt` listing fields, builds a zip with `.distignore`, and deploys the plugin plus `.wordpress-org` assets to WordPress.org only when `SVN_USERNAME` and `SVN_PASSWORD` exist.
 
 Read `AGENTS.md` and `docs/ARCHITECTURE.md` before asking an agent to change plugin code. WordPress-specific skills: https://github.com/WordPress/agent-skills
 
@@ -94,6 +106,24 @@ The explainer helps the human owner understand agent-written diffs.
 If the secret is absent, the job stays green and posts nothing.
 
 This policy exists because each explanation spends API credit, and a fork or bot can otherwise trigger unbounded cost. The diff is untrusted input and can contain prompt injection, so the workflow checks out the base commit only, reads the diff through the GitHub API, never installs or executes pull request head code, and tells the model to ignore instructions inside the diff. The posted comment repeats that the diff was treated as untrusted. The workflow uses `contents: read` and `pull-requests: write` only. It updates one comment marked `pr-explainer`.
+
+## Documentation
+
+User-facing features live in `docs/features`. Those files feed:
+
+- The feature list in this README
+- The Astro Starlight site in `docs-site/`
+- The WordPress.org listing in `readme.txt` and `.wordpress-org/`
+
+```sh
+npm run docs:sync-readme
+npm run docs:sync
+npm run docs:build
+```
+
+Enable GitHub Pages with **GitHub Actions** as the source to publish the docs site. The Pages workflow skips cleanly when Pages is not enabled.
+
+To update only the WordPress.org readme or listing assets between releases, change `readme.txt` or `.wordpress-org/` on `main`, or run the **WordPress.org listing** workflow. That deploy also stays gated on the SVN secrets.
 
 ## Local development
 

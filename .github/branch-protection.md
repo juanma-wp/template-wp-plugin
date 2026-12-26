@@ -24,5 +24,7 @@ Required check names:
 - `Gitleaks`
 - `Changelog`
 - `Architecture docs`
+- `docs-impact`
+- `Docs site build`
 
 Use `bin/protect-branch owner/repo --ruleset` to create a repository ruleset instead of classic branch protection.

@@ -1,0 +1,37 @@
+name: Docs impact
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      base_sha:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  docs-impact:
+    name: docs-impact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check docs impact
+        env:
+          NO_DOCS_IMPACT: ${{ contains(github.event.pull_request.labels.*.name, 'skip-docs-impact') && '1' || '0' }}
+        run: bash bin/check-docs-impact.sh "${{ inputs.base_sha || github.event.pull_request.base.sha }}"
+
+      - name: Check listing sync
+        run: node bin/check-docs-sync.js
+
+      - name: Test docs scripts
+        run: node --test tests/scripts/*.test.js

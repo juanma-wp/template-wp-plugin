@@ -56,8 +56,11 @@ jobs:
       - name: Check versions
         run: bash bin/check-version.sh "${{ steps.tag.outputs.name }}"
 
-      - name: Check changelog exists
-        run: grep -q '^== Changelog ==' readme.txt
+      - name: Check release readme
+        run: bash bin/check-release-readme.sh "${{ steps.tag.outputs.name }}"
+
+      - name: Check listing sync
+        run: node bin/check-docs-sync.js
 
       - name: Quality gate
         run: composer check && npm run lint && npm run build
@@ -87,3 +90,4 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: plugin-slug
+          ASSETS_DIR: .wordpress-org

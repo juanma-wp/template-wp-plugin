@@ -31,6 +31,6 @@ jobs:
         run: >-
           semgrep scan --config .semgrep/security.yml
           --metrics=off --disable-version-check --strict --error
-          --exclude vendor --exclude node_modules --exclude tests --exclude build --exclude .semgrep
+          --exclude vendor --exclude node_modules --exclude tests --exclude build --exclude .semgrep --exclude docs-site
           --text
           .
