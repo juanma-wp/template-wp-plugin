@@ -33,7 +33,7 @@ jobs:
           fi
 
       # Base commit only. Never check out or execute pull request head.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.secret.outputs.present == 'true'
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -95,7 +95,7 @@ jobs:
 
       # pull_request_target runs with base secrets. Check out the base
       # commit only. Never check out, install, or execute the fork head.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.actor.outputs.allowed == 'true' && steps.secret.outputs.present == 'true'
         with:
           ref: ${{ github.event.pull_request.base.sha }}
